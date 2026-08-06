@@ -1,5 +1,5 @@
 # The Hub Bias Files 🚚📊
-*Statistical Chi-Squared Test to detect and explain driver hub allocation bias in transportation networks*
+*Advanced Statistical Analysis & Full DMAIC Operational Framework for Transportation Networks*
 
 <p align="center">
   <img
@@ -10,19 +10,12 @@
   >
 </p>
 
-Lean Six Sigma (LSS) is a step-by-step approach to process improvement. 
-This approach usually follows five steps 
-(Define, Measure, Analyse, Improve and Control) for improving existing process problems with unknown causes.
+## Executive Summary
+Lean Six Sigma (LSS) provides a structured methodology (**Define, Measure, Analyse, Improve, Control**) to eliminate operational defects and process variability. In inbound transportation logistics, understanding driver route allocation bias is critical to ensuring key performance metrics (such as lead times and fleet capacity utilization) are met sustainably.
 
-In this project, we explore how Python can replace traditional software in the Analysis step to test hypotheses and understand what could improve the performance metrics of a specific logistics process.
+This project enhances a static Pearson's Chi-Squared test into an advanced, statistically mature **DMAIC Decision & Control Framework** by incorporating effect size measures, temporal trend monitoring, operational confounder checks, Monte Carlo robustness tests, and practical operational control mechanisms.
 
-### Scenario
-You are the Inbound Transportation Manager of a small factory in the United States.
-Your transportation network is simple; you have two routes:
-- Route 1: coming from your northern regional hub (with difficult road conditions and heavy traffic)
-- Route 2: coming from your southern regional hub (with no traffic and a beautiful modern road)
-
-Transportation is managed by an external service provider with a fleet of three trucks (with three different drivers: D1, D2, D3).
+---
 
 <p align="center">
   <img
@@ -33,35 +26,133 @@ Transportation is managed by an external service provider with a fleet of three 
   >
 </p>
 
-#### Problem
-When an order is allocated to the northern regional hub, the lead time to get the request accepted is 35% higher than the southern hub.
+### Logistics Scenario
+- **Network**: Inbound transportation connecting a central manufacturing facility to two regional logistics hubs:
+  - **NORTH Hub**: Difficult road conditions, heavy traffic congestion, lead times 35% higher.
+  - **SOUTH Hub**: Modern highway infrastructure, smooth traffic flow, low lead times.
+- **Fleet**: Third-party logistics provider operating $N$ trucks with dedicated drivers (D1, D2, D3, ... $D_N$).
+- **Dataset**: **269 shipment records** collected over an **18-month timeframe** (Quarters $Q1$ to $Q6$).
 
-#### Question
-Are there drivers avoiding being allocated to the north route as much as possible?
+---
 
-#### Experiment
-We have analysed the shipments of the last **18 months** to build a **sample of 269 records**.
+## Complete DMAIC Cycle Implementation
 
-## Code
-In this repository, you will find all the code used to perform the analysis.
+```
+  +------------------+     +------------------+     +------------------+
+  |    1. DEFINE     | --> |    2. MEASURE    | --> |    3. ANALYSE    |
+  |  North lead time |     |   269 shipments  |     | Chi2, Cramér's V |
+  |  35% higher      |     |   over 18 months |     | Confounder Logit |
+  +------------------+     +------------------+     +------------------+
+                                                             |
+  +------------------+                              |
+  |    5. CONTROL    | <----------------------------+
+  | SPC p-Chart, V   |     +------------------+
+  | Trigger (V>0.15) | <-- |    4. IMPROVE    |
+  +------------------+     |  Fair Rotation,  |
+                           |  15% Pay Bonus   |
+                           +------------------+
+```
 
-### Files
-- `Chi-Squared Test.ipynb` - Jupyter notebook with step-by-step analysis
-- `chi_squared_test.py` - Standalone Python script
-- `data/` - Folder containing input data (df_hub.xlsx)
+### Phase 1: Define
+- **Problem Statement**: Lead time for shipments allocated to the Northern regional hub is 35% higher than the Southern hub due to road friction and traffic congestion.
+- **Key Question**: Are specific drivers actively avoiding Northern route assignments, or is allocation driven by random operational chance?
+
+### Phase 2: Measure
+- **Data Collection**: 269 shipment records spanning 18 months, enriched with operational attributes:
+  - `Date` & `Quarter` ($2025Q1$ to $2026Q2$)
+  - `Driver` (D1, D2, D3)
+  - `HUB` (NORTH vs. SOUTH)
+  - `Shift` (Day vs. Night)
+  - `Weather_Condition` (Clear vs. Adverse Rain/Snow)
+  - `Vehicle_Type` (Standard Truck vs. Heavy Fleet)
+
+---
+
+### Phase 3: Analyse (Advanced Statistical Engine)
+
+#### 1. Statistical Significance & Cramér's V Effect Size
+While Pearson's Chi-Squared test evaluates whether an observed pattern differs from chance ($p < 0.05$), **Cramér's V** measures the *operational severity* of the bias strength ($V \in [0, 1]$):
+
+$$\text{Cramér's } V = \sqrt{\frac{\chi^2}{N \cdot \min(r-1, k-1)}}$$
+
+| Cramér's V Range | Qualitative Bias Strength | Operational Assessment |
+| :--- | :--- | :--- |
+| **$V < 0.10$** | **Negligible** | Operational noise; no action required. |
+| **$0.10 \le V < 0.30$** | **Small Effect** | Minor preference; monitor quarterly trends. |
+| **$0.30 \le V < 0.50$** | **Moderate Effect** | Notable disparity; adjust dispatch rules. |
+| **$V \ge 0.50$** | **Strong Effect** | Severe route avoidance; immediate intervention. |
+
+#### 2. Temporal Trend Analysis across 18 Months
+Evaluates quarterly Chi-Squared statistics, $p$-values, and Cramér's V across 6 quarters ($Q1-Q6$) to test whether bias is static or emerging/worsening over time.
+- Generates dual-axis trend monitoring plot: `temporal_bias_trend.png`.
+- Exports quarterly metrics to `data/df_temporal_analysis.csv`.
+
+#### 3. Operational Confounder Check (Multivariable Logistic Regression)
+Tests whether driver "bias" is actually driven by correlated variables (`Shift`, `Weather_Condition`, `Vehicle_Type`) using a multivariable logit model:
+
+$$\log\left(\frac{P(\text{NORTH})}{1 - P(\text{NORTH})}\right) = \beta_0 + \sum_{i=2}^N \beta_{D_i} \text{Driver}_i + \beta_{\text{Shift}} \text{Shift} + \beta_{\text{Weather}} \text{Weather} + \beta_{\text{Vehicle}} \text{Vehicle}$$
+
+- Calculates Odds Ratios ($\text{OR} = e^\beta$), 95% Confidence Intervals, z-statistics, and $p$-values.
+- **Decision Rule**: If driver dummy variables remain statistically non-significant ($p > 0.05$) after controlling for shift/weather/vehicle, the apparent driver preference is explained by operational confounders rather than individual route avoidance.
+
+#### 4. Robustness Checks (Permutation & Bootstrap Tests)
+- **10,000 Monte Carlo Label Permutations**: Calculates an exact empirical $p$-value to validate asymptotic Chi-Squared assumptions on small sample size ($N=269$).
+- **10,000 Bootstrap Resamples**: Computes 95% Percentile Confidence Intervals $[V_{2.5\%}, V_{97.5\%}]$ for Cramér's V.
+
+---
+
+### Phase 4: Improve (Operational Interventions)
+1. **Algorithmic Fair-Share Dispatch Rotation**:
+   - Replace manual driver route self-selection with an automated round-robin dispatch algorithm.
+   - Enforce bound constraints: No driver may be assigned $>35\%$ or $<25\%$ Northern route shipments per month.
+2. **Route Disparity Incentive Pay**:
+   - Introduce a 15% shift incentive allowance for Northern regional hub dispatches to offset road condition friction.
+3. **Fleet Infrastructure Maintenance**:
+   - Upgrade vehicle suspensions for trucks assigned to Northern routes and equip drivers with real-time traffic routing software.
+
+---
+
+### Phase 5: Control (Continuous Monitoring Framework)
+1. **Statistical Process Control (SPC) $p$-Chart**:
+   - Monitor monthly proportion of Northern route shipments per driver ($\bar{p}$) with 3-sigma Upper/Lower Control Limits:
+     $$\text{UCL} / \text{LCL} = \bar{p} \pm 3 \sqrt{\frac{\bar{p}(1 - \bar{p})}{n_{\text{monthly}}}}$$
+2. **Automated Warning Trigger Thresholds**:
+   - Automated alert triggers if quarterly Cramér's $V > 0.15$ or monthly Chi-Squared $p < 0.05$.
+3. **Executive Dashboard Metric**:
+   - Track monthly **Driver Allocation Disparity Index** ($\text{DADI} = \max(\text{North } \%) - \min(\text{North } \%)$). Target $\text{DADI} \le 5.0\%$.
+
+---
+
+## Code & Repository Structure
+
+### Key Files
+- `chi_squared_test.py`: Standalone Python script executing the complete statistical engine & DMAIC output.
+- `Chi-Squared Test.ipynb`: Interactive Jupyter Notebook with step-by-step visualizations and LaTeX formulations.
+- `data/df_hub.xlsx`: Input dataset containing 269 enriched shipment records.
+- `data/df_cross_tab.csv` & `data/df_hubperc.csv`: Exported cross-tabulation tables.
+- `data/df_temporal_analysis.csv`: Exported quarterly temporal trend metrics.
+- `shipments_by_driver_hub.png`: Bar chart of shipment counts by driver and hub.
+- `temporal_bias_trend.png`: Quarterly trend chart of Cramér's V and Northern allocation %.
 
 ### Getting Started
+
 ```bash
+# Install dependencies
 pip install -r requirements.txt
+
+# Run complete analysis script
 python chi_squared_test.py
 ```
 
 ### Dependencies
-- pandas
-- matplotlib
-- scipy
-- openpyxl
+- `pandas`
+- `numpy`
+- `scipy`
+- `scikit-learn`
+- `matplotlib`
+- `openpyxl`
+
+---
 
 ## Author & Attribution
 Created and developed by [piku020505](https://github.com/piku020505).
-
