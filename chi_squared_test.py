@@ -11,7 +11,7 @@ Key Analysis Modules:
 2. N-Driver Scalability & 18-Month Temporal Bias Trend Analysis
 3. Operational Confounder Checks (Stratified Analysis & Multivariable Logistic Regression)
 4. Bootstrap Resampling & Permutation Robustness Tests (10,000 iterations)
-5. DMAIC Cycle Completion: Operational Improve & Control Monitoring Framework
+5. DMAIC Cycle Completion: Conditional Improve & Control Monitoring Framework
 """
 
 import os
@@ -168,11 +168,9 @@ def analyze_temporal_trends(df):
 
     df_temp = pd.DataFrame(results)
 
-    # Save to CSV
     os.makedirs('data', exist_ok=True)
     df_temp.to_csv('data/df_temporal_analysis.csv', index=False)
 
-    # Plot trend chart
     fig, ax1 = plt.subplots(figsize=(10, 5))
     ax2 = ax1.twinx()
 
@@ -377,28 +375,46 @@ def perform_robustness_checks(df, n_iterations=10000):
     return empirical_p, ci_lower, ci_upper
 
 
-def display_dmaic_improve_control():
-    """Display operational recommendations for DMAIC Improve and Control phases."""
+def display_dmaic_improve_control(p_val, cramers_v, alpha=0.05):
+    """
+    Display operational recommendations for DMAIC Improve and Control phases.
+    Conditionally branches based on whether statistical bias or notable effect size is present.
+    """
     print("\n" + "=" * 60)
     print("DMAIC CYCLE COMPLETION: IMPROVE & CONTROL PHASES")
     print("=" * 60)
 
-    print("\n--- PHASE 4: IMPROVE (Operational Interventions) ---")
-    print("Stop condition: Eliminate route selection bias and equalize lead times.")
-    print("1. Algorithmic Dispatch Rotation (Fair-Share System):")
-    print("   - Replace manual driver route selection with an automated round-robin dispatch engine.")
-    print("   - Enforce an upper bound constraint: No driver may be assigned >35% or <25% North route shipments in a month.")
-    print("2. Route Disparity Pay / Shift Allowance:")
-    print("   - Introduce a 15% incentive credit for Northern regional hub dispatches to offset road condition friction.")
-    print("3. Fleet & Route Infrastructure Upgrade:")
-    print("   - Mandate vehicle suspension maintenance for trucks assigned to Northern routes and equip drivers with real-time navigation.")
+    has_bias = (p_val < alpha) or (cramers_v >= 0.10)
+
+    print("\n--- PHASE 4: IMPROVE (Operational Decision) ---")
+    if has_bias:
+        print("STATUS: Statistically Significant / Operational Bias Detected.")
+        print("Action Required: Implement active process improvements to eliminate route selection bias.\n")
+        print("1. Algorithmic Dispatch Rotation (Fair-Share System):")
+        print("   - Replace manual driver route selection with an automated round-robin dispatch engine.")
+        print("   - Enforce an upper bound constraint: No driver may be assigned >35% or <25% North route shipments in a month.")
+        print("2. Route Disparity Pay / Shift Allowance:")
+        print("   - Introduce a 15% incentive credit for Northern regional hub dispatches to offset road condition friction.")
+        print("3. Fleet & Route Infrastructure Upgrade:")
+        print("   - Mandate vehicle suspension maintenance for trucks assigned to Northern routes and equip drivers with real-time navigation.")
+    else:
+        print("STATUS: No Statistically Significant Bias Detected.")
+        print(f"Analysis Summary: p-value = {p_val:.4f} (>= {alpha}), Cramér's V = {cramers_v:.4f} (< 0.10).")
+        print("Action Required: NO OPERATIONAL INTERVENTION NEEDED.")
+        print("Operational Decision: Driver hub allocation is operating within expected natural variation.")
+        print("Capital expenditure (incentive pay, dispatch re-engineering) is omitted to avoid over-controlling a stable process.")
 
     print("\n--- PHASE 5: CONTROL (Continuous Monitoring Framework) ---")
-    print("Goal: Ensure key metrics are met sustainably over time.")
+    print("Goal: Ensure allocation key metrics remain balanced sustainably over time.")
+    if has_bias:
+        print("Control Plan: Monitor post-intervention rotation compliance.")
+    else:
+        print("Control Plan: Monitor ongoing process performance for emerging trends without active intervention.")
+
     print("1. Statistical Process Control (SPC) p-Chart:")
     print("   - Track monthly driver Northern route proportion (p-chart) with control limits:")
     print("     UCL / LCL = p_bar +/- 3 * sqrt( p_bar * (1 - p_bar) / n_monthly )")
-    print("2. Automated Monthly Chi-Squared & Cramér's V Trigger:")
+    print("2. Automated Quarterly Chi-Squared & Cramér's V Trigger:")
     print("   - Action Limit: Alarm triggers if quarterly Cramér's V exceeds 0.15 or monthly p-value < 0.05.")
     print("3. Executive Dashboard Metric:")
     print("   - Report monthly Driver Allocation Disparity Index (DADI = Max Driver % North - Min Driver % North).")
@@ -487,7 +503,8 @@ def main():
 
     perform_robustness_checks(df, n_iterations=10000)
 
-    display_dmaic_improve_control()
+    # Pass p and v to display_dmaic_improve_control for conditional narrative branching
+    display_dmaic_improve_control(p, v)
 
 
 if __name__ == "__main__":

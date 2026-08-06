@@ -13,7 +13,7 @@
 ## Executive Summary
 Lean Six Sigma (LSS) provides a structured methodology (**Define, Measure, Analyse, Improve, Control**) to eliminate operational defects and process variability. In inbound transportation logistics, understanding driver route allocation bias is critical to ensuring key performance metrics (such as lead times and fleet capacity utilization) are met sustainably.
 
-This project enhances a static Pearson's Chi-Squared test into an advanced, statistically mature **DMAIC Decision & Control Framework** by incorporating effect size measures, temporal trend monitoring, operational confounder checks, Monte Carlo robustness tests, and practical operational control mechanisms.
+This project enhances a static Pearson's Chi-Squared test into an advanced, statistically mature **DMAIC Decision & Control Framework** by incorporating effect size measures, temporal trend monitoring, operational confounder checks, Monte Carlo robustness tests, unit test coverage, and data-driven operational decision branching.
 
 ---
 
@@ -44,13 +44,11 @@ This project enhances a static Pearson's Chi-Squared test into an advanced, stat
   |  35% higher      |     |   over 18 months |     | Confounder Logit |
   +------------------+     +------------------+     +------------------+
                                                              |
-  +------------------+                              |
-  |    5. CONTROL    | <----------------------------+
-  | SPC p-Chart, V   |     +------------------+
-  | Trigger (V>0.15) | <-- |    4. IMPROVE    |
-  +------------------+     |  Fair Rotation,  |
-                           |  15% Pay Bonus   |
-                           +------------------+
+  +------------------+     +------------------+              |
+  |    5. CONTROL    | <-- |    4. IMPROVE    | <------------+
+  | SPC p-Chart, V   |     | Decision Branch: |
+  | Trigger (V>0.15) |     |  Data-Driven     |
+  +------------------+     +------------------+
 ```
 
 ### Phase 1: Define
@@ -101,14 +99,15 @@ $$\log\left(\frac{P(\text{NORTH})}{1 - P(\text{NORTH})}\right) = \beta_0 + \sum_
 
 ---
 
-### Phase 4: Improve (Operational Interventions)
-1. **Algorithmic Fair-Share Dispatch Rotation**:
-   - Replace manual driver route self-selection with an automated round-robin dispatch algorithm.
-   - Enforce bound constraints: No driver may be assigned $>35\%$ or $<25\%$ Northern route shipments per month.
-2. **Route Disparity Incentive Pay**:
-   - Introduce a 15% shift incentive allowance for Northern regional hub dispatches to offset road condition friction.
-3. **Fleet Infrastructure Maintenance**:
-   - Upgrade vehicle suspensions for trucks assigned to Northern routes and equip drivers with real-time traffic routing software.
+### Phase 4: Improve (Data-Driven Decision Branching)
+In Lean Six Sigma, process interventions must follow empirical data to prevent over-controlling stable processes:
+
+- **If $p < 0.05$ or $V \ge 0.10$ (Statistically Significant Bias Detected)**:
+  1. *Algorithmic Fair-Share Dispatch Rotation*: Enforce $25\% \le \text{Driver North \%} \le 35\%$.
+  2. *Route Disparity Incentive Pay*: Introduce a 15% shift credit allowance for Northern hub dispatches.
+  3. *Fleet Maintenance*: Mandate suspension maintenance schedules for Northern fleet trucks.
+- **If $p \ge 0.05$ and $V < 0.10$ (No Significant Bias Detected)**:
+  - **NO OPERATIONAL INTERVENTION REQUIRED**: Statistical test ($p = 0.4100$) and Cramér's V ($0.0814$) confirm driver allocation is balanced within natural variation. Capital expenditure and dispatch re-engineering are omitted.
 
 ---
 
@@ -128,6 +127,7 @@ $$\log\left(\frac{P(\text{NORTH})}{1 - P(\text{NORTH})}\right) = \beta_0 + \sum_
 ### Key Files
 - `chi_squared_test.py`: Standalone Python script executing the complete statistical engine & DMAIC output.
 - `Chi-Squared Test.ipynb`: Interactive Jupyter Notebook with step-by-step visualizations and LaTeX formulations.
+- `test_chi_squared.py`: Pytest suite containing 7 unit tests.
 - `data/df_hub.xlsx`: Input dataset containing 269 enriched shipment records.
 - `data/df_cross_tab.csv` & `data/df_hubperc.csv`: Exported cross-tabulation tables.
 - `data/df_temporal_analysis.csv`: Exported quarterly temporal trend metrics.
@@ -142,6 +142,9 @@ pip install -r requirements.txt
 
 # Run complete analysis script
 python chi_squared_test.py
+
+# Run unit test suite
+pytest test_chi_squared.py
 ```
 
 ### Dependencies
@@ -151,6 +154,7 @@ python chi_squared_test.py
 - `scikit-learn`
 - `matplotlib`
 - `openpyxl`
+- `pytest`
 
 ---
 
