@@ -162,5 +162,7 @@ Dependencies are listed in `requirements.txt` with minimum version bounds (`>=`)
 
 ---
 
-## Author & Attribution
-Created and developed by [piku020505](https://github.com/piku020505).
+## Author & License
+- Created and developed by [piku020505](https://github.com/piku020505).
+- Distributed under the [MIT License](file:///c:/Users/BIT/Downloads/lss-chi-squared-main/LICENSE).
+
