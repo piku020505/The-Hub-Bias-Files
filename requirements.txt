@@ -1,6 +1,6 @@
-pandas
-matplotlib
-scipy
-openpyxl
-scikit-learn
-pytest
+pandas>=2.0.0
+matplotlib>=3.5.0
+scipy>=1.10.0
+openpyxl>=3.0.0
+scikit-learn>=1.2.0
+pytest>=7.0.0

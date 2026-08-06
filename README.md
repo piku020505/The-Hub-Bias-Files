@@ -129,15 +129,18 @@ In Lean Six Sigma, process interventions must follow empirical data to prevent o
 - `Chi-Squared Test.ipynb`: Interactive Jupyter Notebook with step-by-step visualizations and LaTeX formulations.
 - `test_chi_squared.py`: Pytest suite containing 7 unit tests.
 - `data/df_hub.xlsx`: Input dataset containing 269 enriched shipment records.
-- `data/df_cross_tab.csv` & `data/df_hubperc.csv`: Exported cross-tabulation tables.
-- `data/df_temporal_analysis.csv`: Exported quarterly temporal trend metrics.
-- `shipments_by_driver_hub.png`: Bar chart of shipment counts by driver and hub.
-- `temporal_bias_trend.png`: Quarterly trend chart of Cramér's V and Northern allocation %.
+
+### Pre-Rendered Sample Outputs
+> **Note**: The following generated output files are automatically re-created whenever `chi_squared_test.py` or `Chi-Squared Test.ipynb` is executed. Pre-rendered sample outputs are committed to the repository for instant visual reference:
+- `data/df_cross_tab.csv` & `data/df_hubperc.csv`: Generated cross-tabulation summary tables.
+- `data/df_temporal_analysis.csv`: Generated quarterly temporal trend metrics.
+- `shipments_by_driver_hub.png`: Generated bar chart of shipment counts by driver and hub.
+- `temporal_bias_trend.png`: Generated quarterly trend monitoring chart of Cramér's V and Northern allocation %.
 
 ### Getting Started
 
 ```bash
-# Install dependencies
+# Install dependencies (minimum version bounds specified in requirements.txt)
 pip install -r requirements.txt
 
 # Run complete analysis script
@@ -148,13 +151,14 @@ pytest test_chi_squared.py
 ```
 
 ### Dependencies
-- `pandas`
-- `numpy`
-- `scipy`
-- `scikit-learn`
-- `matplotlib`
-- `openpyxl`
-- `pytest`
+Dependencies are listed in `requirements.txt` with minimum version bounds (`>=`):
+- `pandas>=2.0.0`
+- `numpy>=1.26.0`
+- `scipy>=1.10.0`
+- `scikit-learn>=1.2.0`
+- `matplotlib>=3.5.0`
+- `openpyxl>=3.0.0`
+- `pytest>=7.0.0`
 
 ---
 

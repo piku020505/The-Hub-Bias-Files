@@ -29,7 +29,13 @@ def load_data(file_path='data/df_hub.xlsx'):
 
 
 def create_sample_data(n_records=269, n_drivers=3):
-    """Create rich sample data for demonstration supporting N drivers across 18 months."""
+    """
+    Create rich sample data for demonstration supporting N drivers across 18 months.
+
+    NOTE: This fallback generator deliberately simulates driver route selection bias
+    (D1: 17% North, D2: 22% North, D3: 25% North) for demonstration purposes when df_hub.xlsx
+    is absent, allowing users to test how the script detects and responds to true operational bias.
+    """
     np.random.seed(42)
 
     drivers = [f'D{i+1}' for i in range(n_drivers)]
@@ -44,6 +50,7 @@ def create_sample_data(n_records=269, n_drivers=3):
     for i in range(n_records):
         driver = np.random.choice(drivers, p=driver_p)
 
+        # Intentionally encode route probability differences for synthetic demonstration path
         if driver == 'D1':
             p_north = 0.17
         elif driver == 'D2':
