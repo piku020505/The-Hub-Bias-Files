@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Hub Bias Files: are drivers dodging the hard route?</title>
+<meta name="description" content="A Lean Six Sigma (DMAIC) case on 269 shipments: chi-squared test, Cramér's V, permutation test and a p-chart, recomputed live in your browser.">
+<meta name="author" content="Pravin Kumar Mahato">
+<style>
+  :root{--desk:#2b2a27;--folder:#e9d7a8;--paper:#fbf8f0;--ink:#24211c;--mute:#6f675a;--red:#b3261e;--blue:#27466b;--line:#d8cfba}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--desk);color:var(--ink);font:15px/1.6 "Courier Prime","Courier New",ui-monospace,monospace}
+  .folder{max-width:1060px;margin:34px auto;background:var(--folder);border-radius:4px 14px 4px 4px;padding:28px;position:relative;box-shadow:0 20px 50px #0007}
+  .folder:before{content:"CASE FILE · LOGISTICS · DMAIC";position:absolute;top:-22px;left:24px;background:var(--folder);padding:4px 16px;border-radius:8px 8px 0 0;font:700 12px/1.2 ui-monospace,monospace;letter-spacing:.12em;color:#6b5a2a}
+  .sheet{background:var(--paper);padding:34px 38px;box-shadow:0 2px 0 #0001,0 0 0 1px #0000000d;position:relative}
+  .sheet + .sheet{margin-top:20px}
+  @media (max-width:700px){.folder{padding:12px;margin:30px 6px}.sheet{padding:22px 18px}}
+  h1{font-size:30px;line-height:1.2;margin:0 0 10px;max-width:640px;letter-spacing:-.01em}
+  h2{font-size:18px;text-transform:uppercase;letter-spacing:.08em;border-bottom:2px solid var(--ink);padding-bottom:6px;margin:0 0 14px}
+  p{margin:8px 0}
+  .lede{max-width:640px;color:#3d382f}
+  .stamp{position:absolute;right:40px;top:40px;transform:rotate(-9deg);border:4px solid var(--red);color:var(--red);font:800 22px/1.1 ui-sans-serif,system-ui;letter-spacing:.08em;padding:8px 14px;text-align:center;opacity:.85;border-radius:6px;background:rgba(251,248,240,.7)}
+  .stamp small{display:block;font-size:11px;letter-spacing:.12em;font-weight:700}
+  @media (max-width:860px){.stamp{position:static;display:inline-block;margin:6px 0 10px}}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 4px}
+  @media (max-width:760px){.facts{grid-template-columns:1fr 1fr}}
+  .fact{border:1px dashed var(--line);padding:10px 12px;background:#fff}
+  .fact small{display:block;color:var(--mute);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  .fact b{font-size:22px;font-family:ui-sans-serif,system-ui}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .filters button{font:inherit;font-size:13px;background:#fff;border:1px solid var(--line);padding:5px 10px;cursor:pointer;border-radius:3px}
+  .filters button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .filters span{color:var(--mute);font-size:13px;align-self:center;margin-right:4px}
+  .grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:26px}
+  @media (max-width:860px){.grid2{grid-template-columns:1fr}}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{font-weight:700;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  .bars .b{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+  .bars .b span:first-child{width:34px;font-weight:700}
+  .bars .track{flex:1;height:22px;background:#efe9da;position:relative}
+  .bars .fill{height:100%;background:var(--blue)}
+  .bars .avg{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+  .bars .pct{width:60px;text-align:right;font-family:ui-sans-serif,system-ui;font-weight:700}
+  .verdict{margin-top:14px;padding:12px 14px;border-left:5px solid var(--blue);background:#eef2f7;font-size:14px}
+  .verdict.alarm{border-color:var(--red);background:#fbecea}
+  .perm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .perm button{font:700 13px ui-sans-serif,system-ui;background:var(--ink);color:var(--paper);border:0;padding:8px 14px;cursor:pointer;border-radius:3px}
+  canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line)}
+  .note{font-size:13px;color:var(--mute)}
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+  @media (max-width:760px){.steps{grid-template-columns:1fr}}
+  .steps div{border:1px solid var(--line);padding:10px;background:#fff;font-size:13px}
+  .steps b{display:block;font-family:ui-sans-serif,system-ui;letter-spacing:.06em;font-size:12px;color:var(--blue);margin-bottom:4px}
+  a{color:var(--blue)}
+  footer{text-align:center;color:#cfc6b2;font:13px ui-sans-serif,system-ui;padding:0 0 30px}
+  footer a{color:#e9d7a8}
+</style>
+</head>
+<body>
+<div class="folder">
+  <div class="sheet">
+    <div class="stamp">NO BIAS FOUND<small>NO INTERVENTION · p = <span id="stampP">…</span></small></div>
+    <h1>Are drivers dodging the hard route?</h1>
+    <p class="lede">Shipments to the North hub take 35% longer than to the South hub, through worse roads and traffic. The question: are some drivers avoiding North runs, or is the split just chance? This is a Lean Six Sigma DMAIC case on 269 shipments over 18 months. Every number on this page is recomputed in your browser from the dataset in the repo.</p>
+    <div class="facts">
+      <div class="fact"><small>Shipments</small><b id="fN">…</b></div>
+      <div class="fact"><small>Chi-squared</small><b id="fC">…</b></div>
+      <div class="fact"><small>p-value</small><b id="fP">…</b></div>
+      <div class="fact"><small>Cramér's V</small><b id="fV">…</b></div>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <h2>Exhibit A · Who drives North</h2>
+    <div class="filters" id="filters"></div>
+    <div class="grid2">
+      <div>
+        <table id="xt"></table>
+        <div class="verdict" id="verdict"></div>
+      </div>
+      <div>
+        <div class="bars" id="bars"></div>
+        <p class="note">Red line: North share across all drivers in this slice. Expected counts under "no bias" assume every driver goes North at that same rate.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <h2>Exhibit B · Is the chi-squared test trustworthy at this sample size?</h2>
+    <p>Shuffle the driver labels thousands of times and see how often chance alone produces a chi-squared at least as large as the real one. That share is the permutation p-value.</p>
+    <div class="perm"><button id="runPerm">Run 10,000 shuffles</button><span id="permOut" class="note"></span></div>
+    <canvas id="hist" width="1200" height="380" style="margin-top:12px"></canvas>
+  </div>
+
+  <div class="sheet">
+    <h2>Exhibit C · Quarter by quarter</h2>
+    <table id="qt"></table>
+    <p class="note" id="qnote"></p>
+  </div>
+
+  <div class="sheet">
+    <h2>Exhibit D · Control: monthly p-chart of North share</h2>
+    <canvas id="pchart" width="1200" height="380"></canvas>
+    <p class="note">Centre line is the overall North share; limits are p̄ ± 3·√(p̄(1−p̄)/n) using each month's shipment count. A point outside the limits would be the signal to look again.</p>
+  </div>
+
+  <div class="sheet">
+    <h2>Exhibit E · Could shift, weather or truck type explain it?</h2>
+    <p>Multivariable logistic regression on North vs South, from <code>chi_squared_test.py</code> in the repo:</p>
+    <table>
+      <thead><tr><th>Term</th><th>Odds ratio</th><th>95% CI</th><th>p-value</th></tr></thead>
+      <tbody>
+        <tr><td>Driver D2 (vs D1)</td><td>1.38</td><td>0.63 – 3.00</td><td>0.42</td></tr>
+        <tr><td>Driver D3 (vs D1)</td><td>1.60</td><td>0.80 – 3.19</td><td>0.19</td></tr>
+        <tr><td>Night shift</td><td>0.96</td><td>0.53 – 1.75</td><td>0.90</td></tr>
+        <tr><td>Clear weather</td><td>0.89</td><td>0.46 – 1.75</td><td>0.74</td></tr>
+        <tr><td>Standard truck</td><td>0.87</td><td>0.45 – 1.66</td><td>0.66</td></tr>
+      </tbody>
+    </table>
+    <p class="note">No driver term is significant after controlling for shift, weather and vehicle. A 10,000-sample bootstrap puts Cramér's V between 0.02 and 0.21 (95% interval).</p>
+  </div>
+
+  <div class="sheet">
+    <h2>The DMAIC trail</h2>
+    <div class="steps">
+      <div><b>DEFINE</b>North lead time 35% higher. Are drivers avoiding it?</div>
+      <div><b>MEASURE</b>269 shipments, 3 drivers, 6 quarters, with shift, weather and vehicle.</div>
+      <div><b>ANALYSE</b>Chi-squared, Cramér's V, stratified tests, logistic regression, permutation and bootstrap.</div>
+      <div><b>IMPROVE</b>Decision rule: act only if p &lt; 0.05 or V ≥ 0.10. Neither holds, so no incentive pay or dispatch rewrite.</div>
+      <div><b>CONTROL</b>p-chart on North share, quarterly V and p alarms, and a disparity index (max − min driver North %).</div>
+    </div>
+    <p style="margin-top:16px">The useful result here is a decision <i>not</i> to spend money fixing a problem the data doesn't show. Code, notebook and 7 unit tests: <a href="https://github.com/piku020505/The-Hub-Bias-Files">github.com/piku020505/The-Hub-Bias-Files</a></p>
+  </div>
+</div>
+<footer>Built by Pravin Kumar Mahato · <a href="https://github.com/piku020505/The-Hub-Bias-Files">Source on GitHub</a></footer>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var ROWS=[], DR=['D1','D2','D3'], filt={k:null,v:null};
+// ---- stats ----
+function lgamma(x){ var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5]; var y=x,t=x+5.5; t-=(x+.5)*Math.log(t); var s=1.000000000190015; for(var j=0;j<6;j++) s+=c[j]/++y; return -t+Math.log(2.5066282746310005*s/x); }
+function gammq(a,x){ // upper regularised incomplete gamma
+  if(x<=0) return 1;
+  if(x<a+1){ var ap=a,sum=1/a,del=sum; for(var n=0;n<200;n++){ ap++; del*=x/ap; sum+=del; if(Math.abs(del)<Math.abs(sum)*1e-12) break; } return 1-sum*Math.exp(-x+a*Math.log(x)-lgamma(a)); }
+  var b=x+1-a,c=1e300,d=1/b,h=d; for(var i=1;i<200;i++){ var an=-i*(i-a); b+=2; d=an*d+b; if(Math.abs(d)<1e-300)d=1e-300; c=b+an/c; if(Math.abs(c)<1e-300)c=1e-300; d=1/d; var del2=d*c; h*=del2; if(Math.abs(del2-1)<1e-12) break; }
+  return Math.exp(-x+a*Math.log(x)-lgamma(a))*h;
+}
+function table(rows){ var t={N:[0,0,0],S:[0,0,0]}; rows.forEach(function(r){ t[r[3]][DR.indexOf(r[2])]++; }); return t; }
+function chi2(t){
+  var col=[0,1,2].map(function(j){return t.N[j]+t.S[j];}), rN=t.N.reduce(function(a,b){return a+b;},0), rS=t.S.reduce(function(a,b){return a+b;},0), n=rN+rS, x=0, cols=0;
+  for(var j=0;j<3;j++){ if(!col[j]) continue; cols++; var eN=rN*col[j]/n, eS=rS*col[j]/n; if(eN>0) x+=Math.pow(t.N[j]-eN,2)/eN; if(eS>0) x+=Math.pow(t.S[j]-eS,2)/eS; }
+  var df=(cols-1)*(rN&&rS?1:0), p=df>0?gammq(df/2,x/2):1, v=df>0?Math.sqrt(x/(n*Math.min(1,cols-1))):0;
+  return {x:x,df:df,p:p,v:v,n:n,rN:rN,col:col};
+}
+function strength(v){ return v<0.10?'Negligible':v<0.30?'Small':v<0.50?'Moderate':'Strong'; }
+// ---- render ----
+var FILTERS=[['All shipments',null,null],['Day shift',4,'D'],['Night shift',4,'N'],['Clear weather',5,'C'],['Adverse weather',5,'A'],['Standard truck',6,'S'],['Heavy fleet',6,'H']];
+function slice(){ return filt.k==null?ROWS:ROWS.filter(function(r){return r[filt.k]===filt.v;}); }
+function renderA(){
+  var rows=slice(), t=table(rows), s=chi2(t), avg=s.rN/s.n;
+  $('xt').innerHTML='<thead><tr><th>Hub</th>'+DR.map(function(d){return '<th>'+d+'</th>';}).join('')+'<th>All</th></tr></thead><tbody>'+
+    ['N','S'].map(function(h){ var tot=t[h].reduce(function(a,b){return a+b;},0), rT=h==='N'?s.rN:s.n-s.rN; return '<tr><td>'+(h==='N'?'North':'South')+'</td>'+t[h].map(function(v,j){ var e=rT*s.col[j]/s.n; return '<td>'+v+' <span class="note">('+e.toFixed(1)+')</span></td>'; }).join('')+'<td>'+tot+'</td></tr>'; }).join('')+
+    '<tr><td>North %</td>'+t.N.map(function(v,j){return '<td><b>'+(s.col[j]?(v/s.col[j]*100).toFixed(1):'–')+'%</b></td>';}).join('')+'<td><b>'+(avg*100).toFixed(1)+'%</b></td></tr></tbody>';
+  $('xt').insertAdjacentHTML('afterbegin','<caption style="text-align:left;font-size:12px;color:var(--mute);padding-bottom:4px">Observed count (expected if no bias)</caption>');
+  $('bars').innerHTML=DR.map(function(d,j){ var p=s.col[j]?t.N[j]/s.col[j]:0; return '<div class="b"><span>'+d+'</span><div class="track"><div class="fill" style="width:'+(p*100/0.45)+'%"></div><div class="avg" style="left:'+(avg*100/0.45)+'%"></div></div><span class="pct">'+(p*100).toFixed(1)+'%</span></div>'; }).join('')+'<p class="note">Bar scale: 0–45% of each driver\'s runs going North.</p>';
+  var bias=s.p<0.05||s.v>=0.10;
+  $('verdict').className='verdict'+(bias?' alarm':'');
+  $('verdict').innerHTML='χ² = <b>'+s.x.toFixed(3)+'</b> (df '+s.df+'), p = <b>'+s.p.toFixed(3)+'</b>, Cramér\'s V = <b>'+s.v.toFixed(3)+'</b> ('+strength(s.v)+'), n = '+s.n+'.<br>'+
+    (bias? 'In this slice the decision rule (p &lt; 0.05 or V ≥ 0.10) would flag a possible bias worth checking.' : 'Decision rule not met (p ≥ 0.05 and V &lt; 0.10): the gap between drivers is within what chance produces.');
+}
+function renderFacts(){ var s=chi2(table(ROWS)); $('fN').textContent=s.n; $('fC').textContent=s.x.toFixed(2); $('fP').textContent=s.p.toFixed(2); $('fV').textContent=s.v.toFixed(3); $('stampP').textContent=s.p.toFixed(2); return s; }
+function renderQ(){
+  var qs=[]; ROWS.forEach(function(r){ if(qs.indexOf(r[1])<0) qs.push(r[1]); });
+  var over=0;
+  $('qt').innerHTML='<thead><tr><th>Quarter</th><th>Shipments</th><th>North %</th><th>χ²</th><th>p-value</th><th>Cramér\'s V</th><th>Strength</th></tr></thead><tbody>'+qs.map(function(q){
+    var rows=ROWS.filter(function(r){return r[1]===q;}), s=chi2(table(rows)); if(s.v>0.15) over++;
+    return '<tr><td>'+q+'</td><td>'+s.n+'</td><td>'+(s.rN/s.n*100).toFixed(1)+'%</td><td>'+s.x.toFixed(2)+'</td><td>'+s.p.toFixed(3)+'</td><td'+(s.v>0.15?' style="color:var(--red);font-weight:700"':'')+'>'+s.v.toFixed(3)+'</td><td>'+strength(s.v)+'</td></tr>'; }).join('')+'</tbody>';
+  $('qnote').innerHTML='No quarter is significant at p &lt; 0.05. But with about 45 shipments a quarter, Cramér\'s V is noisy: it is above the planned 0.15 alarm level in <b>'+over+' of '+qs.length+'</b> quarters (in red). A quarterly V alarm at that level would fire most of the time, so it should be paired with the p-value or set on a rolling window.';
+}
+function renderP(){
+  var months={}; ROWS.forEach(function(r){ var m=r[0].slice(0,7); (months[m]=months[m]||{n:0,k:0}); months[m].n++; if(r[3]==='N') months[m].k++; });
+  var keys=Object.keys(months).sort(), tot=ROWS.length, pb=ROWS.filter(function(r){return r[3]==='N';}).length/tot;
+  var c=$('pchart'), x=c.getContext('2d'), W=c.width, H=c.height, L=70, R=20, T=20, B=50, ymax=0.8;
+  function X(i){return L+i*(W-L-R)/(keys.length-1);} function Y(v){return H-B-v/ymax*(H-T-B);}
+  x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.font='18px ui-monospace,monospace'; x.fillStyle='#6f675a';
+  for(var g=0; g<=ymax+1e-9; g+=0.2){ x.strokeStyle='#eee5d3'; x.beginPath(); x.moveTo(L,Y(g)); x.lineTo(W-R,Y(g)); x.stroke(); x.fillText(Math.round(g*100)+'%',10,Y(g)+6); }
+  // limits (stepped per month)
+  x.strokeStyle='#b3261e'; x.setLineDash([8,6]); x.lineWidth=2;
+  ['u','l'].forEach(function(side){ x.beginPath(); keys.forEach(function(k,i){ var n=months[k].n, s=3*Math.sqrt(pb*(1-pb)/n), v=side==='u'?Math.min(pb+s,ymax):Math.max(pb-s,0); var x0=i?(X(i-1)+X(i))/2:X(0), x1=i<keys.length-1?(X(i)+X(i+1))/2:X(i); if(i) x.lineTo(x0,Y(v)); else x.moveTo(x0,Y(v)); x.lineTo(x1,Y(v)); }); x.stroke(); });
+  x.setLineDash([]); x.strokeStyle='#24211c'; x.lineWidth=2; x.beginPath(); x.moveTo(L,Y(pb)); x.lineTo(W-R,Y(pb)); x.stroke();
+  x.strokeStyle='#27466b'; x.lineWidth=3; x.beginPath(); keys.forEach(function(k,i){ var v=months[k].k/months[k].n; if(i) x.lineTo(X(i),Y(v)); else x.moveTo(X(i),Y(v)); }); x.stroke();
+  var out=0; keys.forEach(function(k,i){ var n=months[k].n, v=months[k].k/n, s=3*Math.sqrt(pb*(1-pb)/n), o=v>pb+s||v<pb-s; if(o) out++; x.beginPath(); x.arc(X(i),Y(v),6,0,7); x.fillStyle=o?'#b3261e':'#27466b'; x.fill(); if(i%3===0){ x.fillStyle='#6f675a'; x.fillText(k,X(i)-34,H-18); } });
+  x.fillStyle='#24211c'; x.fillText('p̄ = '+(pb*100).toFixed(1)+'% · '+out+' month(s) outside limits',L+10,T+18);
+}
+function renderFilters(){
+  $('filters').innerHTML='<span>Slice:</span>'+FILTERS.map(function(f,i){ var on=(filt.k===f[1]&&filt.v===f[2]); return '<button data-i="'+i+'" class="'+(on?'on':'')+'">'+f[0]+'</button>'; }).join('');
+  Array.prototype.forEach.call($('filters').querySelectorAll('button'),function(b){ b.onclick=function(){ var f=FILTERS[+b.dataset.i]; filt={k:f[1],v:f[2]}; renderFilters(); renderA(); }; });
+}
+// ---- permutation ----
+$('runPerm').onclick=function(){
+  var obs=chi2(table(ROWS)).x, hubs=ROWS.map(function(r){return r[3];}), drv=ROWS.map(function(r){return r[2];}), N=10000, ge=0, vals=new Float64Array(N);
+  var seed=12345; function rnd(){ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }
+  for(var it=0;it<N;it++){ var d=drv.slice(); for(var i=d.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var t=d[i]; d[i]=d[j]; d[j]=t; }
+    var tb={N:[0,0,0],S:[0,0,0]}; for(var k=0;k<d.length;k++) tb[hubs[k]][DR.indexOf(d[k])]++; var x=chi2(tb).x; vals[it]=x; if(x>=obs) ge++; }
+  $('permOut').innerHTML='Permutation p-value: <b>'+(ge/N).toFixed(3)+'</b> ('+ge.toLocaleString()+' of 10,000 shuffles at or above the observed χ² of '+obs.toFixed(2)+'). The repo\'s Python run gives 0.396; the theoretical value is '+chi2(table(ROWS)).p.toFixed(3)+'.';
+  drawHist(vals,obs);
+};
+function drawHist(vals,obs){
+  var c=$('hist'), x=c.getContext('2d'), W=c.width, H=c.height, L=40, B=50, max=12, bins=48, h=new Array(bins).fill(0);
+  for(var i=0;i<vals.length;i++){ var b=Math.min(bins-1,Math.floor(vals[i]/max*bins)); h[b]++; }
+  var hm=Math.max.apply(null,h); x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+  for(var j=0;j<bins;j++){ var x0=L+j*(W-2*L)/bins, w=(W-2*L)/bins-2, hh=h[j]/hm*(H-B-30); x.fillStyle=(j+1)*max/bins>obs?'#b3261e':'#c9bfa6'; x.fillRect(x0,H-B-hh,w,hh); }
+  var ox=L+obs/max*(W-2*L); x.strokeStyle='#24211c'; x.lineWidth=3; x.beginPath(); x.moveTo(ox,10); x.lineTo(ox,H-B); x.stroke();
+  x.fillStyle='#24211c'; x.font='18px ui-monospace,monospace'; x.fillText('observed χ² = '+obs.toFixed(2),ox+8,28);
+  for(var t=0;t<=max;t+=2){ x.fillStyle='#6f675a'; x.fillText(t,L+t/max*(W-2*L)-5,H-B+24); } x.fillText('χ² from shuffled labels (red: at or above observed)',L,H-8);
+}
+fetch('shipments.json').then(function(r){return r.json();}).then(function(d){ ROWS=d; renderFacts(); renderFilters(); renderA(); renderQ(); renderP(); (function(){ var c=$('hist').getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,1200,380); c.fillStyle='#6f675a'; c.font='20px ui-monospace,monospace'; c.fillText('Press "Run 10,000 shuffles" to build the null distribution.',40,190); })(); });
+})();
+</script>
+</body>
+</html>
