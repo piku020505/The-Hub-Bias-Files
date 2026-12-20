@@ -1,6 +1,6 @@
 # The Hub Bias Files 🚚📊
 
-**Live demo:** [piku020505.github.io/The-Hub-Bias-Files](https://piku020505.github.io/The-Hub-Bias-Files/) recomputes the chi-squared test, permutation test, quarterly trend and p-chart in your browser.
+**Live:** [piku020505.github.io/The-Hub-Bias-Files](https://piku020505.github.io/The-Hub-Bias-Files/) replays all 269 shipments on a 3D blueprint map, then reruns the chi-squared test, a permutation test you can trigger, the quarterly trend and the confounder filters in your browser. The earlier explorer (with the p-chart) is at [/explorer.html](https://piku020505.github.io/The-Hub-Bias-Files/explorer.html). Rebuild with `python page/build.py`.
 *Advanced Statistical Analysis & Full DMAIC Operational Framework for Transportation Networks*
 
 <p align="center">

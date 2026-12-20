@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Hub Bias Files · is a driver dodging the hard route?</title>
+<meta name="description" content="269 real shipment records replayed on a 3D blueprint map. Is any driver avoiding the slow North hub, or is it chance? Chi-squared, Cramér's V, a live permutation test and a quarterly watch.">
+<meta property="og:title" content="The Hub Bias Files · is a driver dodging the hard route?">
+<meta property="og:description" content="269 shipments, three drivers, two hubs. A Lean Six Sigma investigation you can replay.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Courier+Prime:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bp:#103a63;--bp2:#0b2c4d;--line:rgba(220,236,255,.28);--wh:#eaf4ff;--mute:#9cb9d8;--d1:#ffd166;--d2:#4cd3c2;--d3:#ff7aa2;--alert:#ff6b4a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bp);color:var(--wh);font:15.5px/1.6 'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+.sheet{position:fixed;inset:12px;z-index:2;pointer-events:none;border:1.5px solid var(--line)}
+.titleblock{position:fixed;right:12px;bottom:12px;z-index:3;display:grid;grid-template-columns:auto auto;border:1.5px solid var(--line);border-right:0;border-bottom:0;font:11px 'Courier Prime',monospace;color:var(--mute);background:rgba(11,44,77,.85)}
+.titleblock div{padding:6px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.titleblock b{color:var(--wh);font-weight:700}
+header{position:fixed;top:12px;left:12px;right:12px;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:14px 22px}
+header a{color:var(--wh);text-decoration:none}
+.logo{font:700 18px 'Archivo Narrow';letter-spacing:.06em;text-transform:uppercase}
+.logo span{color:var(--alert)}
+header nav{display:flex;gap:16px;font:12.5px 'Courier Prime',monospace}
+header nav a{color:var(--mute)}header nav a:hover{color:var(--wh)}
+main{position:relative;z-index:10}
+section{min-height:100vh;display:flex;align-items:center;padding:110px 6vw 100px}
+section.r{justify-content:flex-end}
+.note{width:min(450px,100%);background:rgba(11,44,77,.88);border:1.5px solid var(--line);padding:24px 26px;position:relative;opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1);backdrop-filter:blur(6px)}
+section.in .note{opacity:1;transform:none}
+.note:before{content:attr(data-ref);position:absolute;top:-11px;left:18px;background:var(--bp);padding:0 8px;font:700 11px 'Courier Prime',monospace;letter-spacing:.12em;color:var(--alert)}
+h1,h2{font-family:'Archivo Narrow',sans-serif;font-weight:700;line-height:1.02;margin:0 0 14px;text-transform:uppercase;letter-spacing:.01em}
+h1{font-size:clamp(40px,6vw,86px)}
+h2{font-size:clamp(28px,3vw,40px)}
+h1 em,h2 em{font-style:normal;color:var(--alert)}
+p{margin:0 0 12px;color:#cfe2f5}
+.small{font-size:12.5px;color:var(--mute)}
+.mono{font-family:'Courier Prime',monospace}
+#hero .wrap{max-width:760px}
+#hero .lede{font-size:18px;max-width:560px}
+.drivers{display:flex;gap:16px;margin:16px 0;font:13px 'Courier Prime',monospace}
+.drivers i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.tally{width:100%;border-collapse:collapse;font:13.5px 'Courier Prime',monospace;margin:10px 0}
+.tally th{font-weight:400;color:var(--mute);text-align:left;border-bottom:1.5px solid var(--line);padding:6px 4px}
+.tally td{padding:7px 4px;border-bottom:1px dashed var(--line)}
+.tally td.n{text-align:right}
+.bar{display:inline-block;height:9px;background:currentColor;vertical-align:middle;margin-left:8px}
+.gauge{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.gauge div{border:1.5px solid var(--line);padding:10px}
+.gauge b{display:block;font:700 28px/1 'Archivo Narrow';margin-bottom:4px}
+.gauge span{font:11px 'Courier Prime',monospace;color:var(--mute)}
+button.go{font:700 13px 'Courier Prime',monospace;background:var(--wh);color:var(--bp2);border:none;padding:11px 16px;cursor:pointer;margin:4px 8px 10px 0;letter-spacing:.04em}
+button.go:hover{background:var(--alert);color:#fff}
+button.go.ghost{background:transparent;color:var(--wh);border:1.5px solid var(--line)}
+canvas.hist{width:100%;height:120px;display:block;border:1.5px solid var(--line);margin:6px 0 8px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.filters button{font:12.5px 'Courier Prime',monospace;background:transparent;border:1.5px solid var(--line);color:var(--wh);padding:6px 10px;cursor:pointer}
+.filters button.on{background:var(--wh);color:var(--bp2)}
+.qrow{display:grid;grid-template-columns:70px 1fr 60px 70px;gap:8px;font:13px 'Courier Prime',monospace;padding:5px 0;border-bottom:1px dashed var(--line);align-items:center}
+.qrow .t{height:8px;background:rgba(255,255,255,.08);position:relative}
+.qrow .t i{position:absolute;left:0;top:0;bottom:0;background:var(--wh)}
+.qrow .t:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1.5px dashed var(--alert)}
+.qrow.m .t i{background:var(--alert)}
+.dmaic{display:flex;gap:0;margin:10px 0 16px;font:700 12px 'Archivo Narrow';letter-spacing:.08em}
+.dmaic span{flex:1;text-align:center;padding:8px 0;border:1.5px solid var(--line);margin-right:-1.5px;color:var(--mute)}
+.dmaic span.on{background:var(--wh);color:var(--bp2)}
+#tags{position:fixed;inset:0;pointer-events:none;z-index:5}
+#tags div{position:absolute;transform:translate(-50%,-50%);font:700 12px 'Courier Prime',monospace;color:var(--wh);white-space:nowrap;transition:opacity .4s;letter-spacing:.06em}
+#tags div.big{font:700 15px 'Archivo Narrow';letter-spacing:.14em;border:1.5px solid var(--wh);padding:3px 10px;background:rgba(11,44,77,.8)}
+#end{justify-content:center}
+.endbox{max-width:980px;width:100%;display:grid;grid-template-columns:1.2fr 1fr;gap:30px;background:rgba(11,44,77,.92);border:1.5px solid var(--line);padding:32px}
+.stamp{display:inline-block;font:700 30px 'Archivo Narrow';letter-spacing:.08em;color:#7ee2a8;border:3px solid #7ee2a8;padding:6px 14px;transform:rotate(-2deg);margin-bottom:16px}
+.links a{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px dashed var(--line);color:var(--wh);text-decoration:none;font:13px 'Courier Prime',monospace}
+.links a:hover{color:var(--alert)}
+footer{position:relative;z-index:10;text-align:center;font:12px 'Courier Prime',monospace;color:var(--mute);padding:10px 20px 60px}
+footer a{color:var(--mute)}
+@media (max-width:860px){
+  header nav,.titleblock{display:none}
+  section,section.r{justify-content:center;align-items:flex-end;padding:90px 16px 60px}
+  .endbox{grid-template-columns:1fr;padding:22px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="sheet"></div>
+<div class="titleblock"><div>PROJECT</div><div><b>HUB BIAS FILES</b></div><div>SHEET</div><div id="sheet"><b>01</b> / 07 · OVERVIEW</div><div>DATA</div><div>269 SHIPMENTS · 2025Q1–2026Q2</div></div>
+<header><a class="logo" href="#hero">The Hub <span>Bias</span> Files</a>
+<nav><a href="#tally">Tally</a><a href="#test">Test</a><a href="#shuffle">Shuffle</a><a href="#quarters">Quarters</a><a href="#confound">Confounders</a><a href="explorer.html">Explorer</a><a href="https://github.com/piku020505/The-Hub-Bias-Files">GitHub ↗</a></nav></header>
+<div id="tags"></div>
+
+<main>
+<section id="hero" data-m="hero"><div class="wrap">
+  <div class="mono small" style="letter-spacing:.14em;color:var(--alert)">LEAN SIX SIGMA · DMAIC CASE</div>
+  <h1>Is a driver <em>dodging</em> the hard route?</h1>
+  <p class="lede">A plant ships to two hubs. The North road is congested, and lead times there run 35% longer. Three drivers share the work. If one of them keeps landing the easy South run, that's a fairness and cost problem. Every truck below is a real shipment from the 18-month log, replayed in date order.</p>
+  <div class="drivers"><span><i style="background:var(--d1)"></i>D1</span><span><i style="background:var(--d2)"></i>D2</span><span><i style="background:var(--d3)"></i>D3</span><span class="small">· North road is slower in the replay too</span></div>
+</div></section>
+
+<section id="tally" class="r" data-m="tally"><div class="note" data-ref="SHEET 02 · MEASURE">
+  <h2>The tally <em>looks</em> lopsided</h2>
+  <p>Trucks stack up at the hub they reached, one column per driver. D1 went North on only <b id="d1n"></b> of trips. D3 went North on <b id="d3n"></b>.</p>
+  <table class="tally" id="tallyt"></table>
+  <p class="small">Is that gap a pattern, or the kind of wobble you get from 269 trips anyway?</p>
+</div></section>
+
+<section id="test" data-m="test"><div class="note" data-ref="SHEET 03 · ANALYSE">
+  <h2>The test says: <em>chance</em></h2>
+  <p>A chi-squared test asks how surprising this split would be if hub assignment had nothing to do with the driver. Cramér's V says how big the effect is, whatever the p-value.</p>
+  <div class="gauge"><div><b id="g1"></b><span>χ² (2 df)</span></div><div><b id="g2"></b><span>p-value</span></div><div><b id="g3"></b><span>Cramér's V</span></div></div>
+  <p class="small">V under 0.10 is negligible on the project's scale. A gap this size happens by chance about 4 times in 10.</p>
+</div></section>
+
+<section id="shuffle" class="r" data-m="shuffle"><div class="note" data-ref="SHEET 04 · ROBUSTNESS">
+  <h2>Shuffle the drivers <em>yourself</em></h2>
+  <p>A permutation test doesn't trust the formula. It keeps every truck where it went and randomly reassigns the driver labels. If random labels often produce a gap as big as the real one, the real gap means little.</p>
+  <button class="go" id="shuf1">Shuffle once</button><button class="go ghost" id="shufN">Run 2,000 shuffles</button>
+  <canvas class="hist" id="hist" width="900" height="240"></canvas>
+  <p class="small" id="permtxt">The white line is the real χ². Bars are shuffled results, computed in your browser from the 269 records.</p>
+</div></section>
+
+<section id="quarters" data-m="quarters"><div class="note" data-ref="SHEET 05 · TREND">
+  <h2>Two quarters <em>worth watching</em></h2>
+  <p>Split by quarter, the effect size jumps around. Two quarters cross into "moderate" (V ≥ 0.30), but with about 45 trips each, neither is significant.</p>
+  <div id="qrows"></div>
+  <p class="small">Dashed line: V = 0.30. The pillars in the scene are the same numbers.</p>
+</div></section>
+
+<section id="confound" class="r" data-m="confound"><div class="note" data-ref="SHEET 06 · CONFOUNDERS">
+  <h2>Does shift, weather or truck <em>explain it</em>?</h2>
+  <p>Maybe D3 just works more night shifts or drives the heavy truck. Filter the log and the test reruns on that slice.</p>
+  <div class="filters" id="filters"></div>
+  <div class="gauge"><div><b id="f1"></b><span>shipments</span></div><div><b id="f2"></b><span>p-value</span></div><div><b id="f3"></b><span>Cramér's V</span></div></div>
+  <p class="small" id="fnote"></p>
+</div></section>
+
+<section id="end" data-m="end"><div class="endbox">
+  <div>
+    <div class="stamp">NO INTERVENTION</div>
+    <div class="dmaic"><span class="on">DEFINE</span><span class="on">MEASURE</span><span class="on">ANALYSE</span><span class="on">IMPROVE</span><span class="on">CONTROL</span></div>
+    <p>Driver allocation is balanced within normal variation (p = <b id="e1"></b>, V = <b id="e2"></b>). Changing dispatch rules or paying route incentives now would be reacting to noise.</p>
+    <p><b>Control plan:</b> a monthly p-chart of each driver's North share, and an alert if quarterly V passes 0.15 or monthly p drops under 0.05. Re-check the two "moderate" quarters as more trips come in.</p>
+  </div>
+  <div class="links">
+    <a href="explorer.html">Open the full statistical explorer <span>→</span></a>
+    <a href="https://github.com/piku020505/The-Hub-Bias-Files/blob/main/chi_squared_test.py">Statistical engine (Python) <span>↗</span></a>
+    <a href="https://github.com/piku020505/The-Hub-Bias-Files">README and DMAIC write-up <span>↗</span></a>
+    <p class="small" style="margin-top:12px">Built by Pravin Kumar Mahato. Every number on this page is recomputed in the browser from the 269 records in <code>docs/shipments.json</code>, except the quarterly table, which comes from <code>data/df_temporal_analysis.csv</code>.</p>
+  </div>
+</div></section>
+</main>
+<footer>The Hub Bias Files · <a href="https://github.com/piku020505">github.com/piku020505</a></footer>
+
+<script>const D=__DATA__;</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SH=D.ships.slice().sort((a,b)=>a[0]<b[0]?-1:1); // [date, quarter, driver, hub, shift, weather, vehicle]
+const DRV=['D1','D2','D3'],DC=['#ffd166','#4cd3c2','#ff7aa2'];
+function stats(rows,labels){labels=labels||rows.map(r=>r[2]);const n=rows.length;const t={};DRV.forEach(d=>t[d]={N:0,S:0});rows.forEach((r,i)=>t[labels[i]][r[3]]++);
+  const C={N:0,S:0};DRV.forEach(d=>{C.N+=t[d].N;C.S+=t[d].S});let x=0;
+  DRV.forEach(d=>{const Rn=t[d].N+t[d].S;if(!Rn)return;['N','S'].forEach(h=>{const e=Rn*C[h]/n;if(e>0)x+=(t[d][h]-e)**2/e})});
+  return {t,n,chi:x,p:Math.exp(-x/2),V:Math.sqrt(x/n)}} // 2 df: p = exp(-x/2); min(r-1,k-1)=1
+const ALL=stats(SH);
+const pctN=d=>ALL.t[d].N/(ALL.t[d].N+ALL.t[d].S)*100;
+$('#d1n').textContent=pctN('D1').toFixed(1)+'%';$('#d3n').textContent=pctN('D3').toFixed(1)+'%';
+$('#tallyt').innerHTML='<tr><th>driver</th><th class="n">North</th><th class="n">South</th><th>North share</th></tr>'+DRV.map((d,i)=>`<tr><td style="color:${DC[i]}">${d}</td><td class="n">${ALL.t[d].N}</td><td class="n">${ALL.t[d].S}</td><td>${pctN(d).toFixed(1)}%<span class="bar" style="width:${pctN(d)*2.4}px;color:${DC[i]}"></span></td></tr>`).join('');
+$('#g1').textContent=ALL.chi.toFixed(2);$('#g2').textContent=ALL.p.toFixed(2);$('#g3').textContent=ALL.V.toFixed(3);
+$('#e1').textContent=ALL.p.toFixed(2);$('#e2').textContent=ALL.V.toFixed(3);
+$('#qrows').innerHTML='<div class="qrow small"><span>quarter</span><span>Cramér\'s V</span><span>p</span><span>strength</span></div>'+D.quarters.map(q=>`<div class="qrow ${q.Cramers_V>=.3?'m':''}"><span>${q.Quarter}</span><span class="t"><i style="width:${q.Cramers_V/.6*100}%"></i></span><span>${q.p_value.toFixed(2)}</span><span>${q.Bias_Strength}</span></div>`).join('');
+// permutation
+const perm=[];let s=12345;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const baseLabels=SH.map(r=>r[2]);
+function drawHist(){const c=$('#hist'),x=c.getContext('2d'),W=c.width,H=c.height,max=12,bins=40,h=new Array(bins).fill(0);
+  perm.forEach(v=>{h[Math.min(bins-1,Math.floor(v/max*bins))]++});const hm=Math.max(1,...h);
+  x.clearRect(0,0,W,H);x.fillStyle='rgba(11,44,77,.6)';x.fillRect(0,0,W,H);
+  for(let j=0;j<bins;j++){const x0=20+j*(W-40)/bins,w=(W-40)/bins-3,hh=h[j]/hm*(H-50);x.fillStyle=(j+1)*max/bins>ALL.chi?'#ff6b4a':'#9cb9d8';x.fillRect(x0,H-30-hh,w,hh)}
+  const ox=20+ALL.chi/max*(W-40);x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(ox,8);x.lineTo(ox,H-30);x.stroke();
+  x.fillStyle='#9cb9d8';x.font='20px Courier Prime,monospace';for(let t=0;t<=max;t+=2)x.fillText(t,20+t/max*(W-40)-6,H-6);
+  if(perm.length){const ge=perm.filter(v=>v>=ALL.chi).length;$('#permtxt').innerHTML=`<b>${perm.length.toLocaleString()}</b> shuffles so far. <b>${(ge/perm.length*100).toFixed(1)}%</b> of them produced a χ² at least as big as the real ${ALL.chi.toFixed(2)}. That's the empirical p-value.`}}
+const S3={mode:'hero',labels:baseLabels,filter:null,shuffled:false};
+$('#shuf1').addEventListener('click',()=>{const L=shuffle(baseLabels);perm.push(stats(SH,L).chi);S3.labels=L;S3.shuffled=true;drawHist()});
+$('#shufN').addEventListener('click',()=>{for(let i=0;i<2000;i++)perm.push(stats(SH,shuffle(baseLabels)).chi);S3.labels=shuffle(baseLabels);S3.shuffled=true;drawHist()});
+drawHist();
+// filters
+const FIL=[['All',null],['Day shift',[4,'D']],['Night shift',[4,'N']],['Clear weather',[5,'C']],['Adverse weather',[5,'A']],['Standard truck',[6,'S']],['Heavy fleet',[6,'H']]];
+$('#filters').innerHTML=FIL.map((f,i)=>`<button data-i="${i}" class="${i?'':'on'}">${f[0]}</button>`).join('');
+function applyF(i){const f=FIL[i][1];S3.filter=f;const rows=f?SH.filter(r=>r[f[0]]===f[1]):SH;const st=stats(rows);
+  $('#f1').textContent=rows.length;$('#f2').textContent=st.p.toFixed(2);$('#f3').textContent=st.V.toFixed(3);
+  const sh=DRV.map(d=>d+' '+(st.t[d].N/Math.max(1,st.t[d].N+st.t[d].S)*100).toFixed(0)+'%').join(' · ');
+  $('#fnote').innerHTML=`North share in this slice: ${sh}. ${st.p<.05?'<b style="color:#ff6b4a">Significant here.</b>':'Still not significant.'}`;
+  document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i))}
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b)applyF(+b.dataset.i)});applyF(0);
+
+const secs=[...document.querySelectorAll('main section')];
+const SHEETS={hero:'01 / 07 · OVERVIEW',tally:'02 / 07 · MEASURE',test:'03 / 07 · ANALYSE',shuffle:'04 / 07 · ROBUSTNESS',quarters:'05 / 07 · TREND',confound:'06 / 07 · CONFOUNDERS',end:'07 / 07 · DECISION'};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');S3.mode=e.target.dataset.m;$('#sheet').innerHTML='<b>'+SHEETS[S3.mode].slice(0,2)+'</b>'+SHEETS[S3.mode].slice(2);
+  if(S3.mode!=='shuffle'&&S3.shuffled){S3.labels=baseLabels;S3.shuffled=false}
+  if(S3.mode!=='confound'&&S3.filter){applyF(0)}
+}),{threshold:.4});secs.forEach(s=>io.observe(s));
+
+/* ---------- 3D blueprint ---------- */
+let R;try{R=new THREE.WebGLRenderer({canvas:$('#scene'),antialias:true})}catch(e){}
+if(R){
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();scene.background=new THREE.Color('#103a63');
+const cam=new THREE.PerspectiveCamera(40,1,.1,200);
+scene.add(new THREE.HemisphereLight('#dcecff','#0b2c4d',1.4));const dl=new THREE.DirectionalLight('#ffffff',1.2);dl.position.set(-6,14,8);scene.add(dl);
+const WL=new THREE.LineBasicMaterial({color:'#dcecff',transparent:true,opacity:.55});
+const FAINT=new THREE.LineBasicMaterial({color:'#dcecff',transparent:true,opacity:.12});
+const grid=new THREE.GridHelper(80,80,'#2f5f8f','#1d4a77');grid.material.transparent=true;grid.material.opacity=.6;scene.add(grid);
+const edges=(geo,mat=WL)=>new THREE.LineSegments(new THREE.EdgesGeometry(geo),mat);
+const solid=(geo,c='#174a7a')=>new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,roughness:.8,transparent:true,opacity:.75}));
+function building(w,h,d,x,z){const g=new THREE.BoxGeometry(w,h,d);g.translate(0,h/2,0);const m=solid(g);m.position.set(x,0,z);const e=edges(g);e.position.copy(m.position);scene.add(m,e);return m}
+// plant
+const PLANT=new THREE.Vector3(0,0,7);building(4,2,2.6,0,8);building(1.2,3.6,1.2,-1.3,8.6);building(.6,4.4,.6,1.4,8.8);
+// hubs
+const NORTH=new THREE.Vector3(-8,0,-8),SOUTH=new THREE.Vector3(9,0,-3);
+building(4.6,1.6,3,NORTH.x,NORTH.z-1.8);building(4.6,1.6,3,SOUTH.x,SOUTH.z-1.8);
+// hills along north route
+const hills=[[-3,2,1.4,1.1],[-6,-2,1.8,1.5],[-1.6,-3.5,1.2,.9],[-9,-1,1.4,1]];
+hills.forEach(([x,z,r,h])=>{const g=new THREE.ConeGeometry(r*1.6,h*1.4,10,3);const m=solid(g,'#1a5285');m.position.set(x,h*.7,z);scene.add(m);const e=edges(g,FAINT);e.position.copy(m.position);scene.add(e)});
+// roads
+const northCurve=new THREE.CatmullRomCurve3([PLANT.clone(),new THREE.Vector3(-1.2,0,4.5),new THREE.Vector3(-4.5,.4,4),new THREE.Vector3(-3.8,.6,0),new THREE.Vector3(-1,.4,-1.5),new THREE.Vector3(-4,.6,-4.2),new THREE.Vector3(-7.2,.3,-4),new THREE.Vector3(NORTH.x,0,NORTH.z+1)]);
+const southCurve=new THREE.CatmullRomCurve3([PLANT.clone(),new THREE.Vector3(3,0,5.5),new THREE.Vector3(7,0,2),new THREE.Vector3(SOUTH.x,0,SOUTH.z+1)]);
+const road=(c,w,col)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(c,200,w,6),new THREE.MeshBasicMaterial({color:col}));m.scale.y=.25;scene.add(m)};
+road(northCurve,.16,'#dcecff');road(southCurve,.16,'#dcecff');
+// dashed centre lines
+[northCurve,southCurve].forEach(c=>{const pts=c.getPoints(160);const g=new THREE.BufferGeometry().setFromPoints(pts.map(p=>p.clone().setY(p.y*.25+.06)));const l=new THREE.Line(g,new THREE.LineDashedMaterial({color:'#103a63',dashSize:.2,gapSize:.15}));l.computeLineDistances();scene.add(l)});
+// tags
+const tags=$('#tags'),TAG=[];const tag=(h,p,show,cls)=>{const d=document.createElement('div');d.innerHTML=h;if(cls)d.className=cls;tags.appendChild(d);TAG.push({d,p,show});return d};
+tag('PLANT',new THREE.Vector3(0,3,8),m=>m==='hero'||m==='tally','big');
+tag('NORTH HUB · +35% LEAD TIME',new THREE.Vector3(NORTH.x,2.6,NORTH.z-1.8),m=>m!=='quarters','big');
+tag('SOUTH HUB',new THREE.Vector3(SOUTH.x,2.6,SOUTH.z-1.8),m=>m!=='quarters','big');
+// trucks
+const N=SH.length;const tg=new THREE.BoxGeometry(.42,.32,.7);tg.translate(0,.16,0);
+const trucks=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({roughness:.5,emissiveIntensity:.25}),N);trucks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(trucks);
+const tcol=DC.map(c=>new THREE.Color(c)),dim=new THREE.Color('#2f5f8f'),tmp=new THREE.Color();
+// stack slot: per hub, per driver column, index
+function slots(labels){const cnt={};const out=[];SH.forEach((r,i)=>{const key=r[3]+labels[i];cnt[key]=(cnt[key]||0);const k=cnt[key]++;const di=DRV.indexOf(labels[i]);const hub=r[3]==='N'?NORTH:SOUTH;
+  const lay=k%4,row=Math.floor(k/4);out.push(new THREE.Vector3(hub.x+(di-1)*1.5+(lay%2-.5)*.5,.02+row*.34,hub.z+2.6+(Math.floor(lay/2)-.5)*.75))});return out}
+let SLOT=slots(baseLabels),curLabels=baseLabels;
+const TR=SH.map((r,i)=>({r,i,t:-i*.09,pos:new THREE.Vector3().copy(PLANT),done:false}));
+const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),SC=new THREE.Vector3(1,1,1),V=new THREE.Vector3(),V2=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
+// quarter pillars
+const qGroup=new THREE.Group();scene.add(qGroup);
+const qp=D.quarters.map((q,i)=>{const g=new THREE.BoxGeometry(.9,1,.9);g.translate(0,.5,0);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:q.Cramers_V>=.3?'#ff6b4a':'#dcecff',transparent:true,opacity:.85}));
+  m.position.set(-7.5+i*3,0,14);m.scale.y=.01;qGroup.add(m);const e=edges(g);e.position.copy(m.position);qGroup.add(e);m.userData={e,h:q.Cramers_V*14};
+  tag(q.Quarter+'<br>V '+q.Cramers_V.toFixed(2),new THREE.Vector3(-7.5+i*3,-.6,15.2),mm=>mm==='quarters');return m});
+const thr=new THREE.Mesh(new THREE.PlaneGeometry(18.5,.04),new THREE.MeshBasicMaterial({color:'#ff6b4a'}));thr.position.set(0,.3*14,14);qGroup.add(thr);
+const thr2=new THREE.Mesh(new THREE.PlaneGeometry(18.5,.03),new THREE.MeshBasicMaterial({color:'#ffd166',transparent:true,opacity:.8}));thr2.position.set(0,.15*14,14);qGroup.add(thr2);
+tag('V = 0.30 · moderate',new THREE.Vector3(10.6,4.2,14),m=>m==='quarters');tag('V = 0.15 · alert',new THREE.Vector3(10.4,2.1,14),m=>m==='quarters');
+const CAM={hero:[[10,18,24],[-7,0,1]],tally:[[1,22,21],[7.5,0,-1.5]],test:[[16,14,15],[2,0,-2]],shuffle:[[1,22,21],[7.5,0,-1.5]],quarters:[[1,7,43],[-5.5,2.4,14]],confound:[[-2,24,20],[7.5,0,-1.5]],end:[[0,30,26],[0,0,0]]};
+const cp=new THREE.Vector3(...CAM.hero[0]),ct=new THREE.Vector3(...CAM.hero[1]),tp=new THREE.Vector3(),tt=new THREE.Vector3();
+let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=innerWidth<860?60:40;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+let last=performance.now(),T=0;
+function step(dt){
+  if(S3.labels!==curLabels){curLabels=S3.labels;SLOT=slots(curLabels)}
+  const k=Math.min(1,dt*4);
+  for(const tr of TR){const r=tr.r;
+    if(!tr.done){tr.t+=dt*(r[3]==='N'?1/1.35:1)*.42;
+      if(tr.t<0){tr.pos.copy(PLANT);tr.pos.y=-5}
+      else if(tr.t<1){const c=r[3]==='N'?northCurve:southCurve;c.getPointAt(tr.t,V);tr.pos.set(V.x,V.y*.25+.05,V.z);c.getTangentAt(tr.t,V2);tr.yaw=Math.atan2(V2.x,V2.z)}
+      else tr.done=true}
+    else{tr.pos.lerp(SLOT[tr.i],k);tr.yaw=(tr.yaw||0)*(1-k)}
+  }
+}
+function frame(){const now=performance.now();const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;T+=dt;step(dt*(reduce?3:1));
+  const m=S3.mode;const f=S3.filter;
+  TR.forEach((tr,i)=>{Q.setFromAxisAngle(UP,tr.yaw||0);M.compose(tr.pos,Q,SC);trucks.setMatrixAt(i,M);
+    const di=DRV.indexOf(curLabels[i]);tmp.copy(tcol[di]);if(f&&tr.r[f[0]]!==f[1])tmp.copy(dim);trucks.setColorAt(i,tmp)});
+  trucks.instanceMatrix.needsUpdate=true;trucks.instanceColor.needsUpdate=true;
+  const qOn=m==='quarters'||m==='end';qp.forEach((p,i)=>{const t=qOn?Math.max(.05,p.userData.h):.01;p.scale.y+=(t-p.scale.y)*Math.min(1,dt*(2+i*.3));p.userData.e.scale.y=p.scale.y;p.visible=p.userData.e.visible=p.scale.y>.03});
+  thr.visible=thr2.visible=qOn;
+  const sh=CAM[m]||CAM.hero;tp.set(...sh[0]);tt.set(...sh[1]);if(innerWidth<860){tt.x=sh[1][0]*.2;tp.z*=1.15}
+  tp.x+=mx*1.6;tp.y-=my;cp.lerp(tp,Math.min(1,dt*1.5));ct.lerp(tt,Math.min(1,dt*1.5));cam.position.copy(cp);cam.lookAt(ct);
+  TAG.forEach(t=>{V.copy(t.p).project(cam);t.d.style.left=((V.x+1)/2*innerWidth)+'px';t.d.style.top=((1-V.y)/2*innerHeight)+'px';t.d.style.opacity=(t.show(m)&&V.z<1&&innerWidth>=860)?1:0});
+  R.render(scene,cam)}
+for(let i=0;i<0;i++)step(.05);
+R.setAnimationLoop(frame);setInterval(()=>{if(performance.now()-last>200)frame()},120);
+window.__fast=n=>{for(let i=0;i<n;i++)step(.05)};
+}
+</script>
+</body>
+</html>
