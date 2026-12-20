@@ -160,6 +160,7 @@ footer a{color:var(--mute)}
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { realism } from './vendor/realism.js';
 const $=s=>document.querySelector(s);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SH=D.ships.slice().sort((a,b)=>a[0]<b[0]?-1:1); // [date, quarter, driver, hub, shift, weather, vehicle]
@@ -213,7 +214,7 @@ if(R){
 R.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();scene.background=new THREE.Color('#103a63');
 const cam=new THREE.PerspectiveCamera(40,1,.1,200);
-scene.add(new THREE.HemisphereLight('#dcecff','#0b2c4d',1.4));const dl=new THREE.DirectionalLight('#ffffff',1.2);dl.position.set(-6,14,8);scene.add(dl);
+scene.add(new THREE.HemisphereLight('#dcecff','#0b2c4d',1.4));const dl=new THREE.DirectionalLight('#ffffff',1.2);dl.position.set(-6,14,8);scene.add(dl);realism(R,scene,dl,{shadowSize:20,env:.5,desat:.3});
 const WL=new THREE.LineBasicMaterial({color:'#dcecff',transparent:true,opacity:.55});
 const FAINT=new THREE.LineBasicMaterial({color:'#dcecff',transparent:true,opacity:.12});
 const grid=new THREE.GridHelper(80,80,'#2f5f8f','#1d4a77');grid.material.transparent=true;grid.material.opacity=.6;scene.add(grid);
