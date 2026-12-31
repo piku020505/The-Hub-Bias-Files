@@ -1,6 +1,8 @@
 # The Hub Bias Files 🚚📊
 
-**Live:** [piku020505.github.io/The-Hub-Bias-Files](https://piku020505.github.io/The-Hub-Bias-Files/) replays all 269 shipments on a blueprint map, then reruns the chi-squared test, a permutation test you can trigger, the quarterly trend and the confounder filters in your browser. The earlier explorer (with the p-chart) is at [/explorer.html](https://piku020505.github.io/The-Hub-Bias-Files/explorer.html).
+[![HUB, with a loop of parcel tape as the U](images/cover-2027.jpg)](https://piku020505.github.io/The-Hub-Bias-Files/)
+
+**Live:** [piku020505.github.io/The-Hub-Bias-Files](https://piku020505.github.io/The-Hub-Bias-Files/) lets you shuffle all 269 trips and see how often luck makes a gap this big. The full test is at [/previous.html](https://piku020505.github.io/The-Hub-Bias-Files/previous.html).
 *Advanced Statistical Analysis & Full DMAIC Operational Framework for Transportation Networks*
 
 <p align="center">
