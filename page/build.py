@@ -1,4 +1,4 @@
-"""Build docs/index.html from page/template.html, docs/shipments.json and data/df_temporal_analysis.csv."""
+"""Build docs/previous.html from page/template.html, docs/shipments.json and data/df_temporal_analysis.csv."""
 import csv
 import json
 from pathlib import Path
@@ -13,8 +13,8 @@ def main():
                     for r in csv.DictReader(f)]
     data = {"ships": ships, "quarters": quarters}
     html = (ROOT / "page/template.html").read_text().replace("__DATA__", json.dumps(data, separators=(",", ":")))
-    (ROOT / "docs/index.html").write_text(html)
-    print("wrote docs/index.html", len(html))
+    (ROOT / "docs/previous.html").write_text(html)
+    print("wrote docs/previous.html", len(html))
 
 
 if __name__ == "__main__":
